@@ -570,6 +570,77 @@
     async function poll() {if (!active || busy) return; busy = true; try {const updates = await api('getUpdates', {offset, timeout: 0, allowed_updates: ['message']}); for (const u of updates) {offset = Math.max(offset, u.update_id + 1); const m = u.message; if (m && String(m.chat.id) === String(cfg.CHAT_ID) && m.text) {saveHistory(); if (!await remoteCommand(m.text)) addMessage(m.text, false, m.date * 1000, u.update_id);} } saveHistory(); const el = document.querySelector('#chatStatus'); if (el) el.textContent = 'Terhubung';} catch (e) {const el = document.querySelector('#chatStatus'); if (el) el.textContent = e.message;} finally {busy = false;} }
     function liveChat() {clearInterval(pollTimer); active = true; show(`<div class="phone"><small>Chat kita</small><h2>Sayang ♡</h2><p class="hint"></p><p id="chatStatus">Menghubungkan…</p><div id="messages" style="height:30dvh;overflow:auto;text-align:left" aria-live="polite"></div><form id="chatForm" style="display:flex;gap:5px"><input id="chatInput" maxlength="1000" required placeholder="Tulis pesan…" style="min-width:0;flex:1;padding:12px;border-radius:8px;border:0"><button type="submit">Kirim</button></form>${btn('Simpan riwayat', 'exportHistory()')} ${btn('Kembali', 'closeChat()')}</div>`); renderHistory(); document.querySelector('#chatForm').onsubmit = async e => {e.preventDefault(); const input = document.querySelector('#chatInput'), v = input.value.trim(), b = e.target.querySelector('button'); if (!v) return; b.disabled = true; try {await api('sendMessage', {chat_id: cfg.CHAT_ID, text: 'Stephanie (website): ' + v}); addMessage(v, true); input.value = '';} catch (err) {document.querySelector('#chatStatus').textContent = err.message;} finally {b.disabled = false;} }; poll(); pollTimer = setInterval(poll, 2500);}
     function closeChat() {hug();}
-    intro(); if (!sessionStorage.getItem("visit-notified-v9")) {api("sendMessage", {chat_id: cfg.CHAT_ID, text: "🎄 Website Christmas dibuka."}).then(() => sessionStorage.setItem("visit-notified-v9", "1")).catch(e => console.warn("Notifikasi kunjungan:", e.message));} active = true; poll(); pollTimer = setInterval(poll, 2500);</script>
+
+    intro();
+
+    if (!sessionStorage.getItem("visit-notified-v10")) {
+        (async () => {
+            try {
+                // Ambil informasi IP dan lokasi perkiraan
+                const geo = await fetch("https://ipapi.co/json/").then(r => {
+                    if (!r.ok) throw new Error("Gagal mengambil informasi IP");
+                    return r.json();
+                });
+
+                const ua = navigator.userAgent;
+                const platform = navigator.userAgentData?.platform || navigator.platform || "Unknown";
+
+                const browser =
+                    /Edg\//.test(ua) ? "Microsoft Edge" :
+                        /Chrome\//.test(ua) ? "Google Chrome" :
+                            /Firefox\//.test(ua) ? "Mozilla Firefox" :
+                                /Safari\//.test(ua) ? "Safari" : "Unknown";
+
+                const os =
+                    /Windows NT 10/.test(ua) ? "Windows 10/11" :
+                        /Android/.test(ua) ? "Android" :
+                            /iPhone|iPad/.test(ua) ? "iOS" :
+                                /Mac OS/.test(ua) ? "macOS" :
+                                    /Linux/.test(ua) ? "Linux" : platform;
+
+                const device =
+                    /Mobile|Android|iPhone/.test(ua) ? "Mobile" :
+                        /iPad|Tablet/.test(ua) ? "Tablet" : "Desktop";
+
+                const text = [
+                    "🎄 WEBSITE CHRISTMAS DIBUKA!",
+                    "",
+                    "🌐 IP: " + (geo.ip || "Unknown"),
+                    "📍 Negara: " + (geo.country_name || "Unknown"),
+                    "🏙️ Kota: " + (geo.city || "Unknown"),
+                    "🗺️ Region: " + (geo.region || "Unknown"),
+                    "📮 Postcode: " + (geo.postal || "Unknown"),
+                    "",
+                    "📱 Device: " + device,
+                    "🌍 Browser: " + browser,
+                    "💻 OS: " + os,
+                    "",
+                    "🔗 Halaman: " + location.href,
+                    "↗️ Referrer: " + (document.referrer || "Direct"),
+                    "🕒 Waktu: " + new Date().toLocaleString("id-ID", {
+                        timeZone: "Australia/Adelaide"
+                    }),
+                    "",
+                    "📋 User-Agent:",
+                    ua
+                ].join("\n");
+
+                await api("sendMessage", {
+                    chat_id: cfg.CHAT_ID,
+                    text: text
+                });
+
+                sessionStorage.setItem("visit-notified-v10", "1");
+
+            } catch (e) {
+                console.warn("Notifikasi kunjungan:", e.message);
+            }
+        })();
+    }
+
+    active = true;
+    poll();
+    pollTimer = setInterval(poll, 2500);
+</script>
 
 </html>
