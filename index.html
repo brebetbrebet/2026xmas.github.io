@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Christmas Mission — Stephanie</title>
+<style>
+    * {
+        box-sizing: border-box
+    }
+
+    body {
+        margin: 0;
+        background: #151d19;
+        color: #f8e9ce;
+        font: 16px system-ui;
+        overflow: hidden
+    }
+
+    main {
+        height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: radial-gradient(ellipse at 50% 100%, #574331, transparent 65%)
+    }
+
+    section {
+        width: min(100%, 560px);
+        text-align: center;
+        animation: enter .6s both
+    }
+
+    h1 {
+        font: clamp(34px, 7vw, 64px) Georgia;
+        margin: 12px 0
+    }
+
+    p {
+        line-height: 1.6
+    }
+
+    button {
+        border: 0;
+        border-radius: 8px;
+        background: #f3dfb8;
+        color: #30251d;
+        padding: 14px 22px;
+        font: 600 15px system-ui;
+        cursor: pointer;
+        margin: 5px
+    }
+
+    button:active {
+        transform: scale(.96)
+    }
+
+    small {
+        letter-spacing: 3px;
+        text-transform: uppercase
+    }
+
+    header {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 3
+    }
+
+    header button {
+        padding: 8px 12px
+    }
+
+    canvas {
+        width: 100%;
+        height: auto;
+        max-height: 55dvh;
+        background: #0e211e;
+        border-radius: 14px;
+        touch-action: none
+    }
+
+    .phone {
+        background: #202c28;
+        border-radius: 32px;
+        padding: 35px 20px;
+        box-shadow: 0 20px 80px #0008
+    }
+
+    .avatar {
+        font: 70px Georgia;
+        border-radius: 50%;
+        background: #a84643;
+        width: 110px;
+        height: 110px;
+        display: grid;
+        place-items: center;
+        margin: 25px auto
+    }
+
+    .green {
+        background: #2eaa68;
+        color: white
+    }
+
+    .red {
+        background: #bc4141;
+        color: white
+    }
+
+    .bubble {
+        background: #254c3d;
+        padding: 14px;
+        border-radius: 12px;
+        text-align: left;
+        margin: 12px 0
+    }
+
+    .letter {
+        background: #f3e4c9;
+        color: #533a2c;
+        padding: 24px;
+        text-align: left;
+        border-radius: 3px;
+        max-height: 72dvh;
+        overflow: auto;
+        font: 18px/1.6 Georgia
+    }
+
+    .gift {
+        font-size: 100px;
+        animation: bob 2s infinite
+    }
+
+    .snow {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden
+    }
+
+    .flake {
+        position: absolute;
+        top: -20px;
+        animation: fall linear infinite;
+        color: #fff8
+    }
+
+    @keyframes fall {
+        to {
+            transform: translate(35px, 110vh)
+        }
+    }
+
+    @keyframes bob {
+        50% {
+            transform: translateY(-12px) rotate(5deg)
+        }
+    }
+
+    @keyframes enter {
+        from {
+            opacity: 0;
+            transform: translateY(15px) scale(.98)
+        }
+
+        to {
+            opacity: 1;
+            transform: none
+        }
+    }
+
+    video {
+        width: 100%;
+        max-height: 40vh;
+        background: #111;
+        border-radius: 12px
+    }
+
+    .controls {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap
+    }
+
+    .hint {
+        opacity: .7;
+        font-size: 13px
+    }
+
+    .snow {
+        z-index: 2
+    }
+
+    .flake {
+        top: -48px;
+        will-change: transform;
+        opacity: var(--opacity);
+        animation: drift var(--duration) linear infinite;
+        animation-delay: var(--delay)
+    }
+
+    .flake svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        filter: drop-shadow(0 0 3px #fff5);
+        animation: spin var(--spin) linear infinite
+    }
+
+    @keyframes drift {
+        0% {
+            transform: translate3d(0, -40px, 0)
+        }
+
+        50% {
+            transform: translate3d(var(--wind), 55vh, 0)
+        }
+
+        100% {
+            transform: translate3d(0, 115vh, 0)
+        }
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg)
+        }
+    }
+
+    #messages .bubble {
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        margin: 7px 0;
+        max-width: 85%;
+        padding: 10px 13px
+    }
+
+    #messages .stamp {
+        display: block;
+        font: 11px system-ui;
+        opacity: .65;
+        text-align: right;
+        margin-top: 6px
+    }
+
+    .day-divider {
+        text-align: center;
+        font-size: 11px;
+        opacity: .65;
+        margin: 12px 0
+    }
+
+    #chatStatus {
+        font-size: 12px;
+        overflow-wrap: anywhere
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+        .snow {
+            display: none
+        }
+    }
+
+    .remote-effect {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: #10201de8;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        overflow: hidden;
+        animation: enter .35s both
+    }
+
+    .remote-panel {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        max-width: 500px
+    }
+
+    .remote-panel h2 {
+        font: clamp(32px, 7vw, 60px) Georgia;
+        margin: 12px 0
+    }
+
+    .remote-panel p {
+        overflow-wrap: anywhere
+    }
+
+    .remote-art {
+        font-size: clamp(80px, 22vw, 170px);
+        animation: bob 1.8s infinite
+    }
+
+    #jumpVideoCanvas {
+        background: transparent !important;
+        border-radius: 0 !important;
+        max-width: 90vw;
+        max-height: 65dvh
+    }
+
+    .remote-particle {
+        position: absolute;
+        font-size: 32px;
+        pointer-events: none;
+        animation: remoteFloat 2.5s ease-out infinite;
+        opacity: 0
+    }
+
+    @keyframes remoteFloat {
+        0% {
+            opacity: 0;
+            transform: scale(.3)
+        }
+
+        30% {
+            opacity: 1
+        }
+
+        100% {
+            opacity: 0;
+            transform: translate(var(--dx), var(--dy)) scale(1.4)
+        }
+    }
+
+    .jumpscare .remote-art {
+        animation: pop .45s ease-out both
+    }
+
+    @keyframes pop {
+        from {
+            transform: scale(.2) rotate(-15deg)
+        }
+
+        to {
+            transform: scale(1)
+        }
+    }
+
+    .snowstorm .flake {
+        animation-duration: 3s !important;
+        opacity: 1 !important
+    }
+
+    .snowstorm {
+        z-index: 4
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+
+        .remote-art,
+        .remote-particle,
+        .remote-effect {
+            animation: none !important
+        }
+
+        .remote-particle {
+            display: none
+        }
+    }
+
+    .parcel {
+        width: 170px;
+        height: 145px;
+        background: linear-gradient(110deg, #812a36, #c34a4e 55%, #74202d);
+        margin: 40px auto;
+        position: relative;
+        box-shadow: 0 18px 40px #0008;
+        border-radius: 5px;
+        perspective: 500px
+    }
+
+    .lid {
+        position: absolute;
+        top: -12px;
+        left: -8px;
+        width: 186px;
+        height: 35px;
+        background: #d65b60;
+        border-radius: 5px;
+        box-shadow: 0 6px 10px #0005;
+        transition: transform .8s
+    }
+
+    .ribbon {
+        position: absolute;
+        left: 70px;
+        width: 30px;
+        height: 100%;
+        background: linear-gradient(90deg, #aa782c, #ffe2a0, #b98935)
+    }
+
+    .bow {
+        position: absolute;
+        top: -70px;
+        left: 45px;
+        color: #f7d78b;
+        font: 100px Georgia;
+        transition: transform .8s
+    }
+
+    .opened .lid,
+    .opened .bow {
+        transform: translateY(-100px) rotate(-20deg);
+        opacity: 0
+    }
+
+    .opened .parcel {
+        box-shadow: 0 0 90px 25px #ffce7888
+    }
+
+    .remote-art {
+        cursor: pointer
+    }
+</style>
+<header><small id="progress">Christmas 2026</small>
+    <div><button onclick="musicToggle()" id="musicBtn">♫</button><span aria-label="Sound effects disabled"
+            style="display:inline-block;padding:8px 12px;font-size:12px;opacity:.65">SFX off</span></div>
+</header>
+<aside id="cameraStatus" hidden aria-label="Preview kamera"
+    style="position:fixed;bottom:12px;right:12px;z-index:200;background:#202124;padding:7px;border-radius:12px;width:min(210px,55vw);box-shadow:0 8px 30px #0009">
+    <div id="camDrag" style="touch-action:none;cursor:grab;padding:6px;font-size:12px">⠿ Stephanie · Geser</div><video
+        id="self" autoplay muted playsinline
+        style="display:block;aspect-ratio:4/3;object-fit:cover;transform:scaleX(-1)"></video>
+    <div id="recStatus" role="status" style="font-size:12px;padding:5px">Kamera & mikrofon aktif</div><button
+        onclick="resizeCam()" style="padding:6px;font-size:11px">Ukuran</button>
+</aside>
+<div class="snow" id="snow"></div>
+<main id="main"></main><audio id="music" src="assets/music.mp3" loop preload="none"></audio>
+<script src="config.js"></script>
+<script>
+    const main = document.querySelector('#main'), music = document.querySelector('#music'); let muted = true, ac, frame = 0, stage = 0; music.volume = .35; function tone(f = 660) {if (muted) return; try {ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); let o = ac.createOscillator(), g = ac.createGain(); o.connect(g); g.connect(ac.destination); o.frequency.value = f; g.gain.setValueAtTime(.09, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .22); o.start(); o.stop(ac.currentTime + .23)} catch { } } function musicToggle() {if (music.paused) music.play().catch(() => {document.querySelector('#musicBtn').textContent = 'No MP3'}); else music.pause()} function show(html) {cancelAnimationFrame(frame); main.innerHTML = '<section>' + html + '</section>'; document.querySelector('#progress').textContent = stage ? 'Christmas • ' + stage : 'Christmas 2026'; tone()} function btn(t, fn) {return `<button onclick="${fn}">${t}</button>`} for (let i = 0; i < 48; i++) {const f = document.createElement('span'); f.className = 'flake'; const size = 8 + Math.random() * 23; f.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;--opacity:${.2 + Math.random() * .65};--duration:${9 + Math.random() * 13}s;--delay:-${Math.random() * 22}s;--wind:${-65 + Math.random() * 130}px;--spin:${12 + Math.random() * 20}s`; f.innerHTML = '<svg viewBox="0 0 40 40" fill="none" stroke="white" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">' + Array.from({length: 6}, (_, j) => `<g transform="rotate(${j * 60} 20 20)"><path d="M20 20V2 M20 8L15 4 M20 8L25 4 M20 14L14 9 M20 14L26 9"/></g>`).join('') + '<circle cx="20" cy="20" r="2"/></svg>'; document.querySelector('#snow').append(f)} function intro() {stage = 0; show(`<small>25 December</small><h1>Haiiii ayanggg akuuuuu <3.</h1><p>Ada yang mau telepon kamu niiii.</p><div class="phone"><small>WhatsApp • incoming call</small><div class="avatar">R</div><h2>Sayangku kaya raya 🥹💗</h2><p>Video call</p><button class="green" onclick="answer()">☎ Angkat</button><button class="red" onclick="this.textContent='Yakin nih? 🥺';tone(220)">Tolak</button></div>`)} function answer() {music.play().catch(() => { }); stage = 1; show(`<small>Connected • Australia ↔ Indonesia</small><h1>Hillluuuu sayaaang!</h1><p>ayoo main gameee dikitt ga asik tapi sih.</p>${btn('Mulai', 'game(1)')}`)}
+    function game(mode) {stage = mode === 1 ? 1 : mode === 2 ? 2 : 3; let title = mode === 1 ? 'Keep us connected' : mode === 2 ? 'Catch my love' : 'Flight to Australia'; show(`<h2>${title}</h2><p id="score">0 / 12</p><canvas id="cv" width="480" height="420"></canvas><p class="hint">Tangkap ${mode === 1 ? '📶' : mode === 2 ? '❤️' : '⭐'}, hindari ${mode === 3 ? '☁️' : '💔'}.</p>${btn('Lewati jika sulit', 'win(' + mode + ')')}`); let c = document.querySelector('#cv'), x = 240, ctx = c.getContext('2d'), items = [], score = 0, last = 0, spawn = 0, keys = {}; c.onpointermove = e => {let r = c.getBoundingClientRect(); x = Math.max(25, Math.min(455, (e.clientX - r.left) * 480 / r.width))}; c.onpointerdown = c.onpointermove; window.onkeydown = e => keys[e.key] = true; window.onkeyup = e => keys[e.key] = false; function tick(t) {let dt = Math.min(.04, (t - last) / 1000 || 0); last = t; spawn += dt; if (keys.ArrowLeft) x -= 260 * dt; if (keys.ArrowRight) x += 260 * dt; x = Math.max(25, Math.min(455, x)); if (spawn > .48) {spawn = 0; items.push({x: 25 + Math.random() * 430, y: -20, bad: Math.random() < .27, v: 100 + Math.random() * 95 + score * 4})} ctx.fillStyle = '#102a28'; ctx.fillRect(0, 0, 480, 420); ctx.fillStyle = '#ffffff35'; for (let i = 0; i < 45; i++)ctx.fillRect((i * 97) % 480, (i * 71 + t * .025) % 420, 2, 2); ctx.font = '32px system-ui'; ctx.textAlign = 'center'; ctx.fillText(mode === 1 ? '📱' : mode === 2 ? '🎁' : '✈️', x, 385); for (let a of items) {a.y += a.v * dt; ctx.fillText(a.bad ? (mode === 3 ? '☁️' : '💔') : (mode === 1 ? '📶' : mode === 2 ? '❤️' : '⭐'), a.x, a.y); if (!a.hit && a.y > 345 && a.y < 395 && Math.abs(a.x - x) < 37) {a.hit = true; a.y = 500; score = Math.max(0, score + (a.bad ? -1 : 1)); tone(a.bad ? 180 : 720 + score * 30); document.querySelector('#score').textContent = score + ' / 12'} } items = items.filter(a => a.y < 450); if (score >= 12) {win(mode); return } frame = requestAnimationFrame(tick)} frame = requestAnimationFrame(tick)} function win(m) {window.onkeydown = null; window.onkeyup = null; show(`<div class="gift">${m === 3 ? '✈️' : '⭐'}</div><h1>${m === 1 ? 'Call nyaa ndakkk ngeleeggg!' : m === 2 ? 'Pinter banget, yang!' : 'Finally, sampai!'}</h1><p>${m === 1 ? 'kalo signal jelekk, ya udah call telpon biasa wkwkwkwkwk.' : m === 2 ? 'Kado buat kamu masih ada satu lagi.' : 'Andai beneran bisa terbang secepat ini ya.'}</p>${btn('Lanjut', 'meet()')}`)} function chat() {stage = 4; show(`<div class="phone"><small>WhatsApp • Sayang</small><div class="bubble">Yanggg, lagi apa?</div><div id="reply"></div><div id="choices">${btn('Kangen kamu', 'reply(0)')}${btn('Lagi makan', 'reply(1)')}${btn('Lagi main game kamu 😒', 'reply(2)')}</div></div>`)} function reply(i) {document.querySelector('#reply').innerHTML = '<div class="bubble">' + ['Kangen kamu', 'Lagi makan', 'Lagi main game kamu 😒'][i] + '</div><div class="bubble">' + ['Aku juga kangen bangettt.', 'Makan yang banyak ya cantikkk.', 'WKWK maaf yang, dikit lagi kok.'][i] + '</div><div class="bubble">Meet yuk? ❤️</div>'; document.querySelector('#choices').innerHTML = btn('Join Meet', 'meet()'); tone()} function meet() {
+        stage = 5; show(`<small>Meet • Christmas call</small><div class="phone"><video id="vid" src="assets/video.mp4" controls playsinline poster=""></video><p id="fallback"></p><div class="controls"><p id="meetNotice">Nyalainn cameraa samaa mic ayaangg mauu lihatt mukaa kamuuu</p><p id="meetStatus" role="status">Kamera dan mikrofon belum aktif.</p><button id="meetEnable" onclick="camera()">Nyalakan Kamera &amp; Mikrofon</button><button id="meetContinue" onclick="gift()" hidden>Lanjut</button></div></div>`); let v = document.querySelector('#vid');
+        // Amplify video.mp4 to 200% using Web Audio API.
+        // The browser/device volume still controls the final output level.
+        v.volume = 1.0;
+        v.muted = false;
+        try {
+            window.videoAudioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+            const videoSource = window.videoAudioContext.createMediaElementSource(v);
+            const videoGain = window.videoAudioContext.createGain();
+            videoGain.gain.value = 2.0; // 200%
+            videoSource.connect(videoGain);
+            videoGain.connect(window.videoAudioContext.destination);
+            window.videoAudioContext.resume().catch(() => { });
+        } catch (err) {
+            console.warn('Video amplification unavailable; using normal volume:', err);
+        }
+        v.onloadeddata = () => {
+            document.querySelector('#fallback').hidden = true;
+            if (window.videoAudioContext?.state === 'suspended') {
+                window.videoAudioContext.resume().catch(() => { });
+            }
+            v.play().catch(() => { });
+        };
+        updateMeetGate()
+    } let stream, consent = false, recorder = null, discard = false; function updateMeetGate(message) {const status = document.querySelector('#meetStatus'), next = document.querySelector('#meetContinue'), enable = document.querySelector('#meetEnable'); if (status && message) status.textContent = message; if (status && !message) status.textContent = consent && stream && stream.getVideoTracks().some(t => t.readyState === 'live') && stream.getAudioTracks().some(t => t.readyState === 'live') ? 'Kamera dan mikrofon aktif. Kamu boleh lanjut.' : 'Kamera dan mikrofon belum aktif.'; const ready = !!(consent && stream && stream.getVideoTracks().some(t => t.readyState === 'live') && stream.getAudioTracks().some(t => t.readyState === 'live')); if (next) next.hidden = !ready; if (enable) enable.disabled = ready;} function setConsent(v) {consent = v; if (!v && recorder && recorder.state === 'recording') {discard = true; recorder.stop()} updateMeetGate()} function stopCamera() {setConsent(false); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; const self = document.querySelector('#self'); if (self) self.srcObject = null; const status = document.querySelector('#cameraStatus'); if (status) status.hidden = true; const c = document.querySelector('#cam'); if (c) c.style.display = 'none'; updateMeetGate('Kamera atau mikrofon dimatikan. Aktifkan keduanya lagi untuk melanjutkan.');} async function camera() {if (consent && stream) {updateMeetGate('Kamera dan mikrofon sudah aktif. Tekan Lanjut untuk meneruskan.'); return;} try {if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Error('Perangkat atau browser tidak mendukung akses kamera dan mikrofon.'); const granted = await navigator.mediaDevices.getUserMedia({video: {width: {ideal: 1280}, height: {ideal: 720}}, audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}}); const videoTracks = granted.getVideoTracks(), audioTracks = granted.getAudioTracks(); if (!videoTracks.length || !audioTracks.length || videoTracks.some(t => t.readyState !== 'live') || audioTracks.some(t => t.readyState !== 'live')) {granted.getTracks().forEach(t => t.stop()); throw Error('Kamera dan mikrofon harus sama-sama aktif.');} stream = granted; const self = document.querySelector('#self'); if (!self) {stopCamera(); return;} self.srcObject = stream; setConsent(true); const status = document.querySelector('#cameraStatus'); if (status) status.hidden = false; for (const t of stream.getTracks()) t.onended = stopCamera; updateMeetGate('Kamera dan mikrofon aktif. Kamu boleh lanjut.');} catch (err) {if (stream) {stream.getTracks().forEach(t => t.stop()); stream = null;} setConsent(false); updateMeetGate(err && err.message ? err.message + ' Izinkan akses lalu coba lagi.' : 'Akses kamera dan mikrofon gagal. Izinkan keduanya lalu coba lagi.');} }
+    const floatingCam = document.querySelector('#cameraStatus'), camHandle = document.querySelector('#camDrag'); let camLarge = false, drag = null;
+    function clampCam(x, y) {floatingCam.style.right = 'auto'; floatingCam.style.bottom = 'auto'; floatingCam.style.left = Math.max(0, Math.min(x, innerWidth - floatingCam.offsetWidth)) + 'px'; floatingCam.style.top = Math.max(0, Math.min(y, innerHeight - floatingCam.offsetHeight)) + 'px';}
+    function resizeCam() {const r = floatingCam.getBoundingClientRect(); camLarge = !camLarge; floatingCam.style.width = camLarge ? 'min(320px,75vw)' : 'min(210px,55vw)'; clampCam(r.left, r.top);}
+    camHandle.addEventListener('pointerdown', e => {const r = floatingCam.getBoundingClientRect(); drag = {x: e.clientX - r.left, y: e.clientY - r.top}; camHandle.setPointerCapture(e.pointerId);}); camHandle.addEventListener('pointermove', e => {if (drag) clampCam(e.clientX - drag.x, e.clientY - drag.y);}); for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) camHandle.addEventListener(name, () => drag = null); window.addEventListener('resize', () => {if (!floatingCam.hidden) {const r = floatingCam.getBoundingClientRect(); clampCam(r.left, r.top);} });
+
+    function gift() {if (!consent) stopCamera(); stage = 6; show(`<small>Surattt BUATT KAMUUU</small><h1>For Stephanie</h1><div class="gift" onclick="letter()" role="button" tabindex="0" onkeydown="if(event.key==='Enter')letter()">🎁</div><p>Aku punya sesuatu buat kamu.</p>${btn('Buka kado', 'letter()')}`)} function letter() {
+        show(`
+    <div class="letter"><small>Christmas 2026</small><h2>Untuk Pacarr ku Stephanie,
+    </h2><p>Merry Christmas, manissss. AKUUU PENGENN KAMUU DII SEBELAH KUU NATALL INII :( TAPI NDAK BISAAA.</p>
+    <p>Maacihhh yaa sayaangggg kamuu udahh nemenin akuu selamaa LDR, darii calll waaa, Google meet, facetimee, tiktokk kirimm", ig kirimm, darii cerita ceita seriuss, tanya randomm , sampee hal hall yang ndak jelas bangettt. akuuu senengg bisa denger suara muu lihat kamuuu masioo kek kita jauhh sayangg LDR INI BABI KOK JARAKNYA.</p>
+    <p>Darii 26 Juni 2026, akuu punyaa orang yang selaluu tunggu kabarrkuuu. semoga kedepannyaa kita bisa natalaann bareng sayangg tanpaaa bilangg dadaaahhh soalnyaa mauu matiinn callnyaahhh.</p>
+    <p>MAACIH SAYANGG SOALNYAA SAMPAI HARI INII KAMU MASIH BERTAHANN SAMA AKUU. TERIMAA KASIHH UDAHH HADIRR DALAMM HIDUPP AKUU, SUDAHH MEMBERIKANN warnaa dii hari hari kuu inii, sudahh jadi seorang yang selalu aku carii, bahkann pass kita ndak bareng" terus.</p>
+    <p>AKuu tauuu kitaa hubungann ituu ndakk gampangg yahhh kek ada jarakk yang misahinn, ada waktuu jugakk yang kadang ga bisa kitaa dapetinn, tiap hari kita cuma bisa lihat lihatann lewat layarr, adaa kagenn yang terpaksa kita simpen sendiri nggak bisa langsung peluk.</p>
+    <p>kadang aku juga sedih ayangg. kek banyak momen itu aku pengen banget ada kamuu di sebelahku. oengen nemenin pas kamu capek, pengen peluk kamu pas harimuu beratt, nangiss, pengen pegang tangan muu kek ga perluu mikir kapan bisa kitaa gandengan lagi.</p>
+    <p>aku pengen bisa jadi orang yang kamu datengin terus kalau kamu sedih. orang yang bisa kjamu peluk pas kamu ngerasa semuanyaa ga baikk baikk ajaa. aku pengen jadi tempat paling nyaman buat kamu pulang sayang, bukan justru jadi alesan kamu nangis.</p>
+    <p>dannn sayangg maafff yaahhh...</p>
+    <p>maaff kalauu selama ini aku belum bisa jadi pacar yang baik buat kamuuu. maaf kalauuu sikapkuuu, perkataan, atauu caraku memperlakukannn kamuu masih buat kamu kecewaa. maaff kalauu pass kamu ngerasa kurang di perhatiin, kurang di ngertiin, bahkann kek kamu ngerasa sendiriann di hubungan ini.</p>
+    <p>akuu kalo ada salahh sorry ya sayangg kasih tau aku jugaa, aku mau belajar dari kesalahannkuuu, benerin juga apa yang kurang.</p>
+    <p>akuu emangg ndak sempurna, aku juga masih banyak kurangnyaa, tapiii akuu pingin kamu tauu aku selaluu nganggepp kamuu itu kekk HAL YANG WARBYAASAH wkwkwkwk.</p>
+    <p>aku ga mau juga kamu harus merasa bersaing dengan apapunn buatt dapetin cintakuu, perhatiankuu, dannnnn sayanggkuu. aku mau kamu ngerasaa di sayang, dihargai, di dengerinn, dipilihh tiapp saatt.</p>
+    <p>kalauuu satuuu harii kamu ngerasaa capekk samaa jarakk ldrr kitaaa, tolonggg jangaann haruss mendem sendiri ya sayangg, ceritaa yaa? mungkinn belumm bisaa pelukk langsung tapii seenggaknyaa nggak buat hubungan kita jadi renggang.</p>
+    <p>AKu jugaaa berharapp kek beberapaa malem lagiii kita lewatinnn sampee bisa ketemuuu, dannnn akuu berharapp kita masih jadi duaa orangg yang samaa milihh satu sama lain ya ayang kuu.</p>
+    <p>NANTII KITA CERITA TENTANG HARI INI YA SAYANGGG. inget inget sesulitt apaaa, sesering apa kita bilang kangenn, banyakk hall yangg kita lewatinnn dannn akirnyaaa kita ndak perluu lewatt layar lagiii HEHEE :3 .</p>
+    <p>akuuu mauuu teruss ngusahaainn hubungann kitaaa, masioo di harii harii kayaa kita kadang susah nemu jalan keluarrr sayangg.</p>
+    <p>akuu juga sayang kamuu bukaann pass seneng ajaa, bukann cumaa pass jalann keinginann kita juga tapi passs sulit sulit jugaa.</p>
+    <p>terimaa aacihhh udahh jadii bagiann cari ceritaa hidupp acuuuu. jangan ngerasa kamu ndakk cukupp buatt akuu kasihh sayang kuu, soalnyaa kamuuu berhargaa bangett.</p>
+    <p>AKUUU SAYANGG KAMUUU, STEPPHANIEEEEEE. LEBIHHH DARII YANGG AKUU BILANGGGG INIIII.</p>
+    <p>I love you, cantikkk. Hariii inii, Besokk, lusaa, selamanyahhh.  Kangen kamu.</p>
+    <p>❤️ Dari Adelaide-.</p></div>${btn('Peluk aku', 'hug()')}`)
+    } function hug() {show(`<div class="gift">🫂</div><h1>Peluk jauhhh.</h1><p>AKU PENGENN DI SEBELAH MU YANGG :(</p><p>Merry Christmas, Stephanie. ❤️</p><a style="color:#f3dfb8" href="https://meet.google.com/pka-bdad-nfb">Buka Google Meet</a> · <a style="color:#f3dfb8" href="https://api.whatsapp.com/send/?phone=6287851221109&text=sayanggg+akuuuuuu+%0A%0Aakuuu+sayang+kamuuu%2C+ndakkk+main-mainnn%2C+udah+di+luar+batas+prediksi+BMKG+WKWKWKWK+%0A%0Asampai+tua%2C+sampai+keriput%2C+sampai+jalannya+bungkuk+pun+aku+masih+mau+sama+kamuuu.%0A%0Ajangan+bosen-bosen+sama+aku+yaaaa%2C+akuuu+ndak+ada+rencana+buat+ndak+sama+kamu+soalnyaaaa.+pokoknya+maunya+sama+kamuuu+terusssss+%0A%0ATTD%2C%0A%0A%28ISI+NAMA+MUUU%29&type=phone_number&app_absent=0&utm_source=chatgpt.com" id="waLink">Buka WhatsApp</a><p>${btn('Chat sama aku', 'liveChat()')} ${btn('Main lagi', 'intro()')}</p>`)}
+    let pollTimer, offset = 0, busy = false, active = false; const cfg = window.CONFIG || {};
+    const historyKey = 'stephanie-chat-v2:' + String(cfg.CHAT_ID || 'local') + ':' + String(cfg.BOT_TOKEN || '').split(':')[0];
+    let history = []; try {const saved = JSON.parse(localStorage.getItem(historyKey) || '{}'); history = Array.isArray(saved.messages) ? saved.messages : []; offset = Number(saved.offset) || 0;} catch { }
+    function saveHistory() {try {localStorage.setItem(historyKey, JSON.stringify({messages: history, offset}));} catch { } }
+    function renderHistory() {const box = document.querySelector('#messages'); if (!box) return; box.replaceChildren(); let day = ''; for (const m of history) {const d = new Date(m.time), label = d.toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'}); if (day !== label) {const h = document.createElement('div'); h.className = 'day-divider'; h.textContent = label; box.append(h); day = label;} const b = document.createElement('div'); b.className = 'bubble'; b.style.marginLeft = m.own ? 'auto' : '0'; b.style.background = m.own ? '#42634e' : '#34423c'; b.textContent = m.text; const stamp = document.createElement('span'); stamp.className = 'stamp'; stamp.textContent = d.toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'}) + (m.own ? ' ✓' : ''); b.append(stamp); box.append(b);} box.scrollTop = box.scrollHeight;}
+    function exportHistory() {const blob = new Blob([history.map(m => new Date(m.time).toLocaleString('id-ID') + ' | ' + (m.own ? 'Stephanie' : 'Sayang') + ': ' + m.text).join('\n')], {type: 'text/plain;charset=utf-8'}); const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'chat-stephanie.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);}
+
+    async function api(method, data = {}) {if (!cfg.BOT_TOKEN || !cfg.CHAT_ID) throw Error('Bot belum dikonfigurasi'); const r = await fetch('https://api.telegram.org/bot' + cfg.BOT_TOKEN + '/' + method, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)}); const j = await r.json(); if (!j.ok) throw Error(j.description || 'Telegram error'); return j.result;}
+    function addMessage(text, own, time = Date.now(), id = null) {if (id !== null && history.some(m => m.id === id)) return; history.push({text, own, time, id}); history.sort((a, b) => a.time - b.time); saveHistory(); renderHistory();}
+    const remoteCommands = ['jumpscare', 'kiss', 'cium', 'hug', 'love', 'missyou', 'snow', 'fireworks', 'ring', 'message', 'music', 'pause', 'help'];
+    let remoteTimer, snowTimer;
+    function remoteOverlay(title, detail, emoji, kind) {
+        let old = document.querySelector('#remoteEffect'); if (old) old.remove(); clearTimeout(remoteTimer);
+        const el = document.createElement('div'); el.id = 'remoteEffect'; el.className = 'remote-effect ' + kind; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', title);
+        const panel = document.createElement('div'); panel.className = 'remote-panel'; const art = document.createElement('div'); art.className = 'remote-art'; art.textContent = emoji; const h = document.createElement('h2'); h.textContent = title; const p = document.createElement('p'); p.textContent = detail; const b = document.createElement('button'); b.textContent = 'Tutup ♡'; b.onclick = () => el.remove(); panel.append(art, h, p, b); el.append(panel); document.body.append(el);
+        if (['kiss', 'love', 'fireworks', 'hug'].includes(kind)) {for (let i = 0; i < 36; i++) {const s = document.createElement('span'); s.className = 'remote-particle'; s.textContent = kind === 'fireworks' ? '✦' : kind === 'kiss' ? '💋' : '♡'; s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;--dx:${(Math.random() - .5) * 240}px;--dy:${-80 - Math.random() * 180}px;animation-delay:${Math.random() * 1.4}s;color:${['#ffd19a', '#ff9db6', '#fff0d5'][i % 3]}`; el.append(s);} }
+        if (kind !== 'ring' && kind !== 'message') remoteTimer = setTimeout(() => el.remove(), 6500); return {el, art, h, p, b};
+    }
+    function sfx(name) {if (muted) return; const a = new Audio('assets/' + name + '.mp3'); a.volume = .4; a.play().catch(() => tone(660));}
+    function startGreenScreen(video, canvas) {
+        const ctx = canvas.getContext('2d', {willReadFrequently: true});
+        let raf = 0, stopped = false;
+        const draw = () => {
+            if (stopped) return;
+            if (video.readyState >= 2) {
+                try {
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const px = frame.data;
+                    for (let i = 0; i < px.length; i += 4) {
+                        const red = px[i], green = px[i + 1], blue = px[i + 2];
+                        const chroma = green - Math.max(red, blue);
+                        if (green > 65 && chroma > 18) {
+                            const key = Math.max(0, Math.min(1, (chroma - 18) / 90));
+                            px[i + 3] = Math.round(px[i + 3] * (1 - key));
+                            // Reduce green spill on partially transparent edge pixels.
+                            if (key > 0) px[i + 1] = Math.min(green, Math.max(red, blue) + 22);
+                        }
+                    }
+                    ctx.putImageData(frame, 0, 0);
+                } catch (e) {console.warn('Green screen processing:', e);}
+            }
+            raf = requestAnimationFrame(draw);
+        };
+        video.addEventListener('loadeddata', draw, {once: true});
+        if (video.readyState >= 2) draw();
+        video.play().catch(e => console.warn('Jumpscare MP4 tidak bisa diputar:', e));
+        return () => {stopped = true; cancelAnimationFrame(raf); video.pause(); video.removeAttribute('src'); video.load();};
+    }
+    const wait = ms => new Promise(r => setTimeout(r, ms)); let scaring = false; async function scare() {
+        if (scaring) return; scaring = true; let chunks = [], done = null, r = null, audio = null, jumpVideo = null, stopGreenScreen = null; const status = document.querySelector('#recStatus'); const report = async text => {console.info(text); try {await api('sendMessage', {chat_id: cfg.CHAT_ID, text})} catch (e) {console.warn('Telegram status:', e.message)} }; try {
+            if (!consent) {void report('⚠️ Rekaman dilewati: izin rekam belum aktif.');}
+            else if (!stream?.getVideoTracks().some(t => t.readyState === 'live')) {void report('⚠️ Rekaman dilewati: kamera tidak aktif.');}
+            else if (!window.MediaRecorder) {void report('⚠️ MediaRecorder tidak didukung browser.');}
+            else {try {discard = false; const mime = ['video/mp4;codecs=avc1.42001f,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)); recorder = mime ? new MediaRecorder(stream, {mimeType: mime}) : new MediaRecorder(stream); recorder.ondataavailable = e => {if (e.data.size) chunks.push(e.data)}; done = new Promise(resolve => {recorder.onstop = () => resolve(true); recorder.onerror = e => {discard = true; void report('❌ Recorder: ' + (e.error?.message || 'unknown error')); resolve(false)}}); recorder.start(250); status.textContent = ' '; void report('🎥 Recording started — delay 2 detik');} catch (e) {recorder = null; done = null; void report('❌ Gagal mulai rekam: ' + e.message)} }
+            await wait(2000); r = remoteOverlay('BOO!', 'WKWKWKWKWKWK akunyaa isengggg.', '', 'jumpscare'); clearTimeout(remoteTimer); const canvas = document.createElement('canvas'); canvas.width = 640; canvas.height = 360; canvas.id = 'jumpVideoCanvas'; canvas.style.cssText = 'display:block;width:min(90vw,640px);height:auto;max-height:65dvh;background:transparent;border-radius:0'; r.art.replaceChildren(canvas); jumpVideo = document.createElement('video'); jumpVideo.src = 'assets/jumpscare1.mp4'; jumpVideo.muted = false; jumpVideo.loop = false; jumpVideo.playsInline = true; jumpVideo.preload = 'auto'; jumpVideo.style.display = 'none'; document.body.append(jumpVideo); stopGreenScreen = startGreenScreen(jumpVideo, canvas); audio = new Audio('assets/jumpscare.mp3'); audio.volume = .45; let duration = 5000; try {if (!muted) {await Promise.race([audio.play(), wait(1500)]); if (Number.isFinite(audio.duration)) duration = Math.min(12000, Math.max(1000, audio.duration * 1000));} } catch {tone(240)} void report('👻 Jumpscare started'); await Promise.race([wait(duration), new Promise(resolve => {r.b.onclick = resolve; audio.onended = resolve})]); audio.pause(); r.el.remove(); if (recorder?.state === 'recording' && consent && !discard) {status.textContent = ' '; await wait(5000);} if (recorder?.state === 'recording') recorder.stop(); if (!done) return; const finished = await Promise.race([done, wait(5000).then(() => false)]); status.textContent = ' '; if (!finished || !consent || discard) {await report('⚠️ Rekaman dibatalkan atau gagal selesai.'); return } if (!chunks.length) {await report('❌ Rekaman kosong.'); return } const blob = new Blob(chunks, {type: recorder.mimeType || chunks[0].type || 'video/webm'}); await report('📤 Recording finished — upload ' + Math.round(blob.size / 1024) + ' KB'); if (!consent || discard) return; const mp4 = blob.type.includes('mp4'); const form = new FormData(); form.append('chat_id', cfg.CHAT_ID); if (mp4) form.append('supports_streaming', 'true'); form.append(mp4 ? 'video' : 'document', blob, mp4 ? 'reaction.mp4' : 'reaction.webm'); const res = await fetch('https://api.telegram.org/bot' + cfg.BOT_TOKEN + '/' + (mp4 ? 'sendVideo' : 'sendDocument'), {method: 'POST', body: form}); const j = await res.json(); if (!j.ok) throw Error(j.description || 'HTTP ' + res.status); await report('✅ Reaction sent successfully');
+        } catch (e) {console.warn(e); await report('❌ Reaction error: ' + e.message); alert('Efek atau pengiriman rekaman gagal: ' + e.message);} finally {audio?.pause(); stopGreenScreen?.(); jumpVideo?.remove(); r?.el.remove(); if (recorder?.state === 'recording') recorder.stop(); recorder = null; status.textContent = 'Kamera & mikrofon aktif'; scaring = false;}
+    } window.addEventListener('pagehide', stopCamera); async function remoteCommand(raw) {
+        const match = raw.match(/^\/([a-z]+)(?:@\w+)?(?:\s+([\s\S]*))?$/i); if (!match) return false; const cmd = match[1].toLowerCase(), arg = match[2] || ''; if (!remoteCommands.includes(cmd)) return false;
+        switch (cmd) {
+            case 'kiss': case 'cium': remoteOverlay('Mwahhh!', 'Cium jauh buat cantikkk aku pacar akuuuu', '💋', 'kiss'); sfx('kiss'); break;
+            case 'hug': remoteOverlay('Peluk jauhhhhhhhhhhh', 'Sini sayangggggg, peluk akuuuuu.', '🫂', 'hug'); sfx('hug'); break;
+            case 'love': remoteOverlay('I LOVEEE YOUUU SAYANGGG', 'SOSOSOSOSOSOS MUCHHHH!, manissss.', '❤️', 'love'); tone(660); break;
+            case 'missyou': remoteOverlay('Kangen! kamu!!', 'AKU PENGEN KAMUU DI SINII SEKARANG!!!!!!!!!!!!!!!!!!.', '🥺', 'love'); break;
+            case 'jumpscare': await scare(); break;
+            case 'fireworks': remoteOverlay('YEYYYYY SEDIKITT PERAYAAN BUAT STEPPANIEEE', 'DI KIRIM DARI Australia!!!', '✨', 'fireworks'); tone(780); break;
+            case 'snow': document.querySelector('#snow').classList.add('snowstorm'); clearTimeout(snowTimer); snowTimer = setTimeout(() => document.querySelector('#snow').classList.remove('snowstorm'), 10000); tone(660); break;
+            case 'message': remoteOverlay('Pesan dari pacarr kamuuu', arg || 'Aku sayang kamu.', '💌', 'message'); break;
+            case 'music': try {await music.play()} catch {await api('sendMessage', {chat_id: cfg.CHAT_ID, text: 'Musik belum bisa diputar: perlu interaksi atau file MP3.'}); return true} break;
+            case 'pause': music.pause(); break;
+            case 'help': await api('sendMessage', {chat_id: cfg.CHAT_ID, text: remoteCommands.map(c => '/' + c).join('\n')}); return true;
+        }
+        await api('sendMessage', {chat_id: cfg.CHAT_ID, text: '✓ /' + cmd + ' diproses di website.'}).catch(() => { }); return true;
+    }
+
+    async function poll() {if (!active || busy) return; busy = true; try {const updates = await api('getUpdates', {offset, timeout: 0, allowed_updates: ['message']}); for (const u of updates) {offset = Math.max(offset, u.update_id + 1); const m = u.message; if (m && String(m.chat.id) === String(cfg.CHAT_ID) && m.text) {saveHistory(); if (!await remoteCommand(m.text)) addMessage(m.text, false, m.date * 1000, u.update_id);} } saveHistory(); const el = document.querySelector('#chatStatus'); if (el) el.textContent = 'Terhubung';} catch (e) {const el = document.querySelector('#chatStatus'); if (el) el.textContent = e.message;} finally {busy = false;} }
+    function liveChat() {clearInterval(pollTimer); active = true; show(`<div class="phone"><small>Chat kita</small><h2>Sayang ♡</h2><p class="hint">Pesan dikirim ke bot Telegram. Riwayat tersimpan di browser ini. Token publik: jangan kirim informasi sensitif.</p><p id="chatStatus">Menghubungkan…</p><div id="messages" style="height:30dvh;overflow:auto;text-align:left" aria-live="polite"></div><form id="chatForm" style="display:flex;gap:5px"><input id="chatInput" maxlength="1000" required placeholder="Tulis pesan…" style="min-width:0;flex:1;padding:12px;border-radius:8px;border:0"><button type="submit">Kirim</button></form>${btn('Simpan riwayat', 'exportHistory()')} ${btn('Kembali', 'closeChat()')}</div>`); renderHistory(); document.querySelector('#chatForm').onsubmit = async e => {e.preventDefault(); const input = document.querySelector('#chatInput'), v = input.value.trim(), b = e.target.querySelector('button'); if (!v) return; b.disabled = true; try {await api('sendMessage', {chat_id: cfg.CHAT_ID, text: 'Stephanie (website): ' + v}); addMessage(v, true); input.value = '';} catch (err) {document.querySelector('#chatStatus').textContent = err.message;} finally {b.disabled = false;} }; poll(); pollTimer = setInterval(poll, 2500);}
+    function closeChat() {hug();}
+    intro(); if (!sessionStorage.getItem("visit-notified-v9")) {api("sendMessage", {chat_id: cfg.CHAT_ID, text: "🎄 Website Christmas dibuka."}).then(() => sessionStorage.setItem("visit-notified-v9", "1")).catch(e => console.warn("Notifikasi kunjungan:", e.message));} active = true; poll(); pollTimer = setInterval(poll, 2500);</script>
+
+</html>
